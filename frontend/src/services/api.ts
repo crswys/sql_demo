@@ -154,7 +154,11 @@ export const bankingApi = {
 
   publicReceipt(ref: string) {
     return apiRequest<{ items: TransactionDTO[] }>(
-      `/banking/public-receipt?ref=${encodeURIComponent(ref)}`
+      '/banking/public-receipt',
+      {
+        method: 'POST',
+        body: JSON.stringify({ ref }),
+      }
     );
   },
 
@@ -169,7 +173,10 @@ export const bankingApi = {
         balance: number;
         createdAt: string;
       }>;
-    }>(`/banking/lookup?q=${encodeURIComponent(q)}`);
+    }>('/banking/lookup', {
+      method: 'POST',
+      body: JSON.stringify({ q }),
+    });
   },
 
   transactions(params: {

@@ -20,18 +20,23 @@ import {
 export const bankingRouter = Router();
 
 // Public receipt lookup endpoint on Home page (works without logging in)
-bankingRouter.get(
-  '/public-receipt',
-  (req: Request, res: Response, next: NextFunction) => {
-    try {
-      const ref = typeof req.query.ref === 'string' ? req.query.ref : '';
-      const data = lookupPublicReceipt(ref);
-      res.json({ success: true, data });
-    } catch (err) {
-      next(err);
-    }
+const handlePublicReceipt = (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const ref =
+      typeof req.body?.ref === 'string'
+        ? req.body.ref
+        : typeof req.query?.ref === 'string'
+          ? req.query.ref
+          : '';
+    const data = lookupPublicReceipt(ref);
+    res.json({ success: true, data });
+  } catch (err) {
+    next(err);
   }
-);
+};
+
+bankingRouter.get('/public-receipt', handlePublicReceipt);
+bankingRouter.post('/public-receipt', handlePublicReceipt);
 
 bankingRouter.use(requireAuth);
 
@@ -59,18 +64,22 @@ bankingRouter.get(
   }
 );
 
-bankingRouter.get(
-  '/lookup',
-  (req: Request, res: Response, next: NextFunction) => {
-    try {
-      const parsed = lookupQuerySchema.parse(req.query);
-      const data = lookupInternalAccounts(parsed.q);
-      res.json({ success: true, data });
-    } catch (err) {
-      next(err);
-    }
+const handleLookup = (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const rawQ =
+      typeof req.body?.q === 'string'
+        ? req.body.q
+        : req.query?.q;
+    const parsed = lookupQuerySchema.parse({ q: rawQ });
+    const data = lookupInternalAccounts(parsed.q);
+    res.json({ success: true, data });
+  } catch (err) {
+    next(err);
   }
-);
+};
+
+bankingRouter.get('/lookup', handleLookup);
+bankingRouter.post('/lookup', handleLookup);
 
 bankingRouter.get(
   '/transactions',
