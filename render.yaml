@@ -9,6 +9,8 @@ services:
     envVars:
       - key: NODE_VERSION
         value: 20.18.0
+      - key: DB_DIR
+        value: /tmp/novatrust-data
       - key: PUBLIC_TUNNEL
         value: "true"
       - key: SESSION_SECRET

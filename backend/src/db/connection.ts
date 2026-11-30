@@ -5,7 +5,13 @@ import path from 'node:path';
 let dbInstance: Database.Database | null = null;
 
 export function getDbDir(): string {
-  const configured = process.env.DB_DIR ?? '../data';
+  if (process.env.DB_DIR) {
+    return path.resolve(process.env.DB_DIR);
+  }
+  if (process.env.RENDER === 'true') {
+    return '/tmp/novatrust-data';
+  }
+  const configured = '../data';
   return path.resolve(__dirname, '../../', configured);
 }
 
@@ -13,6 +19,10 @@ function resolveSchemaPath(): string {
   const localPath = path.join(__dirname, 'schema.sql');
   if (fs.existsSync(localPath)) {
     return localPath;
+  }
+  const repoPath = path.resolve(process.cwd(), 'backend/src/db/schema.sql');
+  if (fs.existsSync(repoPath)) {
+    return repoPath;
   }
   return path.resolve(__dirname, '../../src/db/schema.sql');
 }

@@ -120,7 +120,10 @@ export function createApp(): express.Express {
   app.use('/api/banking', bankingRouter);
   app.use('/api/lab', labRouter);
 
-  const frontendDist = path.resolve(__dirname, '../../frontend/dist');
+  let frontendDist = path.resolve(__dirname, '../../frontend/dist');
+  if (!fs.existsSync(frontendDist)) {
+    frontendDist = path.resolve(process.cwd(), 'frontend/dist');
+  }
   if (fs.existsSync(frontendDist)) {
     app.use(express.static(frontendDist));
     app.get('*', (req: Request, res: Response, next) => {
