@@ -1,4 +1,4 @@
-FROM node:20-bookworm-slim
+FROM node:22-bookworm-slim
 
 WORKDIR /app
 
@@ -10,7 +10,7 @@ COPY package.json ./
 COPY backend/package*.json ./backend/
 COPY frontend/package*.json ./frontend/
 
-# Install dependencies and explicitly rebuild better-sqlite3 from source
+# Install dependencies and build
 RUN npm --prefix backend install --include=dev
 RUN npm --prefix backend rebuild better-sqlite3 --build-from-source
 RUN npm --prefix frontend install --include=dev
