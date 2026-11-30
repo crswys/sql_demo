@@ -81,18 +81,26 @@ const handleLookup = (req: Request, res: Response, next: NextFunction) => {
 bankingRouter.get('/lookup', handleLookup);
 bankingRouter.post('/lookup', handleLookup);
 
-bankingRouter.get(
-  '/transactions',
-  (req: Request, res: Response, next: NextFunction) => {
-    try {
-      const parsed = transactionsQuerySchema.parse(req.query);
-      const data = listTransactions(req.session.userId!, parsed);
-      res.json({ success: true, data });
-    } catch (err) {
-      next(err);
-    }
+const handleTransactions = (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const raw =
+      req.method === 'POST' && req.body && typeof req.body === 'object'
+        ? req.body
+        : req.query;
+    const parsed = transactionsQuerySchema.parse(raw);
+    const data = listTransactions(req.session.userId!, parsed);
+    res.json({ success: true, data });
+  } catch (err) {
+    next(err);
   }
-);
+};
+
+bankingRouter.get('/transactions', handleTransactions);
+bankingRouter.post('/transactions', handleTransactions);
 
 bankingRouter.get(
   '/recipients',

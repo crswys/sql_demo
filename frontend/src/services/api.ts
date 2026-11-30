@@ -78,18 +78,36 @@ function resolveApiBase(): string {
   return envBase ?? '';
 }
 
+function encodeUtf8Base64(text: string): string {
+  const bytes = new TextEncoder().encode(text);
+  let binary = '';
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary);
+}
+
 export async function apiRequest<T>(
   path: string,
   options: RequestInit = {}
 ): Promise<{ data: T; message?: string }> {
   const headers = new Headers(options.headers);
-  if (options.body && !headers.has('Content-Type')) {
+  let body = options.body;
+  if (typeof body === 'string') {
+    if (!headers.has('Content-Type')) {
+      headers.set('Content-Type', 'application/json');
+    }
+    if (headers.get('Content-Type')?.includes('application/json')) {
+      body = JSON.stringify({ _b64: encodeUtf8Base64(body) });
+    }
+  } else if (body && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
 
   const apiBase = resolveApiBase();
   const response = await fetch(`${apiBase}/api${path}`, {
     ...options,
+    body,
     headers,
     credentials: 'include',
   });
@@ -100,7 +118,10 @@ export async function apiRequest<T>(
     throw new ApiClientError(
       response.status,
       payload?.error?.code ?? 'REQUEST_FAILED',
-      payload?.error?.message ?? 'Không thể kết nối tới máy chủ.',
+      payload?.error?.message ??
+        (response.status
+          ? `Máy chủ trả về lỗi HTTP ${response.status}.`
+          : 'Không thể kết nối tới máy chủ.'),
       payload?.error?.fieldErrors
     );
   }
@@ -185,14 +206,15 @@ export const bankingApi = {
     page?: number;
     limit?: number;
   }) {
-    const searchParams = new URLSearchParams();
-    if (params.search) searchParams.set('search', params.search);
-    if (params.type) searchParams.set('type', params.type);
-    if (params.page) searchParams.set('page', String(params.page));
-    if (params.limit) searchParams.set('limit', String(params.limit));
-    return apiRequest<TransactionsPageData>(
-      `/banking/transactions?${searchParams.toString()}`
-    );
+    return apiRequest<TransactionsPageData>('/banking/transactions', {
+      method: 'POST',
+      body: JSON.stringify({
+        search: params.search ?? '',
+        type: params.type ?? 'ALL',
+        page: params.page ?? 1,
+        limit: params.limit ?? 10,
+      }),
+    });
   },
 
   recipients() {

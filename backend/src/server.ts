@@ -89,6 +89,23 @@ export function createApp(): express.Express {
     })
   );
   app.use(express.json({ limit: '1mb' }));
+  app.use((req, _res, next) => {
+    if (
+      req.body &&
+      typeof req.body === 'object' &&
+      !Array.isArray(req.body) &&
+      typeof req.body._b64 === 'string' &&
+      Object.keys(req.body).length === 1
+    ) {
+      try {
+        const decoded = Buffer.from(req.body._b64, 'base64').toString('utf8');
+        req.body = JSON.parse(decoded);
+      } catch {
+        // Keep original body if decode fails
+      }
+    }
+    next();
+  });
 
   app.use(
     session({
