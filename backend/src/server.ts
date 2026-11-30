@@ -42,9 +42,13 @@ function isAllowedCorsOrigin(origin: string | undefined): boolean {
     try {
       const parsed = new URL(origin);
       if (
-        parsed.protocol === 'https:' &&
-        (parsed.hostname === 'vercel.app' ||
-          parsed.hostname.endsWith('.vercel.app'))
+        (parsed.protocol === 'https:' || parsed.protocol === 'http:') &&
+        (parsed.hostname === 'localhost' ||
+          parsed.hostname === '127.0.0.1' ||
+          parsed.hostname === 'vercel.app' ||
+          parsed.hostname.endsWith('.vercel.app') ||
+          parsed.hostname === 'onrender.com' ||
+          parsed.hostname.endsWith('.onrender.com'))
       ) {
         return true;
       }
@@ -78,7 +82,7 @@ export function createApp(): express.Express {
         if (isAllowedCorsOrigin(origin)) {
           callback(null, true);
         } else {
-          callback(new Error('Origin not allowed by CORS'));
+          callback(null, false);
         }
       },
       credentials: true,
