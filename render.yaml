@@ -1,14 +1,13 @@
 services:
   - type: web
     name: novatrust-bank-lab
-    runtime: node
+    runtime: docker
     plan: free
     region: singapore
-    buildCommand: npm run install:all && npm run build
-    startCommand: node backend/dist/server.js
+    dockerfilePath: ./Dockerfile
     envVars:
-      - key: NODE_VERSION
-        value: 20.18.0
+      - key: PORT
+        value: "4000"
       - key: DB_DIR
         value: /tmp/novatrust-data
       - key: PUBLIC_TUNNEL
