@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: novatrust-bank-lab
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm run install:all && npm run build
+    startCommand: node backend/dist/server.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PUBLIC_TUNNEL
+        value: "true"
+      - key: SESSION_SECRET
+        generateValue: true

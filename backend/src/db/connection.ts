@@ -1,0 +1,62 @@
+import Database from 'better-sqlite3';
+import fs from 'node:fs';
+import path from 'node:path';
+
+let dbInstance: Database.Database | null = null;
+
+export function getDbDir(): string {
+  const configured = process.env.DB_DIR ?? '../data';
+  return path.resolve(__dirname, '../../', configured);
+}
+
+function resolveSchemaPath(): string {
+  const localPath = path.join(__dirname, 'schema.sql');
+  if (fs.existsSync(localPath)) {
+    return localPath;
+  }
+  return path.resolve(__dirname, '../../src/db/schema.sql');
+}
+
+function initializeSchema(db: Database.Database): void {
+  const schemaPath = resolveSchemaPath();
+  const rawSchema = fs.readFileSync(schemaPath, 'utf-8');
+  const cleanedLines = rawSchema
+    .split(/\r?\n/)
+    .filter((line) => !line.trim().startsWith('--'))
+    .join('\n');
+
+  const statements = cleanedLines
+    .split(';')
+    .map((stmt) => stmt.trim())
+    .filter((stmt) => stmt.length > 0);
+
+  for (const statement of statements) {
+    // Static schema DDL initialization from trusted schema.sql only
+    db.prepare(statement).run();
+  }
+}
+
+export function getDb(): Database.Database {
+  if (dbInstance) {
+    return dbInstance;
+  }
+
+  const dbDir = getDbDir();
+  fs.mkdirSync(dbDir, { recursive: true });
+
+  const dbPath = path.join(dbDir, 'banking_lab.db');
+  const db = new Database(dbPath);
+  db.pragma('journal_mode = WAL');
+  db.pragma('foreign_keys = ON');
+
+  initializeSchema(db);
+  dbInstance = db;
+  return dbInstance;
+}
+
+export function closeDb(): void {
+  if (dbInstance) {
+    dbInstance.close();
+    dbInstance = null;
+  }
+}
