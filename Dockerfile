@@ -10,8 +10,9 @@ COPY package.json ./
 COPY backend/package*.json ./backend/
 COPY frontend/package*.json ./frontend/
 
-# Install all dependencies including devDependencies for build
+# Install dependencies and explicitly rebuild better-sqlite3 from source
 RUN npm --prefix backend install --include=dev
+RUN npm --prefix backend rebuild better-sqlite3 --build-from-source
 RUN npm --prefix frontend install --include=dev
 
 # Copy all source files

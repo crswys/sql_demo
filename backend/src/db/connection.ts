@@ -55,8 +55,13 @@ export function getDb(): Database.Database {
   fs.mkdirSync(dbDir, { recursive: true });
 
   const dbPath = path.join(dbDir, 'banking_lab.db');
+  console.log('[NovaTrust DB] Opening SQLite database at:', dbPath);
   const db = new Database(dbPath);
-  db.pragma('journal_mode = WAL');
+  try {
+    db.pragma('journal_mode = DELETE');
+  } catch (err) {
+    console.warn('[NovaTrust DB] Journal mode warning:', err);
+  }
   db.pragma('foreign_keys = ON');
 
   initializeSchema(db);

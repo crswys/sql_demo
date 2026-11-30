@@ -1,4 +1,3 @@
-import connectSqlite3 from 'connect-sqlite3';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import express, { type Request, type Response } from 'express';
@@ -12,6 +11,15 @@ import { errorHandler } from './middleware/error.middleware';
 import { authRouter } from './routes/auth.routes';
 import { bankingRouter } from './routes/banking.routes';
 import { labRouter } from './routes/lab.routes';
+
+console.log('[NovaTrust] Starting server initialization...');
+
+process.on('uncaughtException', (err) => {
+  console.error('[NovaTrust UncaughtException]', err);
+});
+process.on('unhandledRejection', (reason) => {
+  console.error('[NovaTrust UnhandledRejection]', reason);
+});
 
 dotenv.config();
 
@@ -56,8 +64,6 @@ export function createApp(): express.Express {
     app.set('trust proxy', 1);
   }
 
-  const SQLiteStore = connectSqlite3(session);
-
   app.use(
     helmet({
       contentSecurityPolicy: false,
@@ -87,10 +93,6 @@ export function createApp(): express.Express {
       resave: false,
       saveUninitialized: false,
       proxy: PUBLIC_TUNNEL,
-      store: new SQLiteStore({
-        db: 'sessions.db',
-        dir: dbDir,
-      }),
       cookie: {
         httpOnly: true,
         sameSite: PUBLIC_TUNNEL ? 'none' : 'lax',
